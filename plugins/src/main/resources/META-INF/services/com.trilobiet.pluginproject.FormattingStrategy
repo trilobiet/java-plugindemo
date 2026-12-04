@@ -1,0 +1,4 @@
+# List PrintStrategy plugins here:
+com.trilobiet.pluginproject.formatting.AllCapsStrategy
+com.trilobiet.pluginproject.formatting.UnderlineStrategy
+com.trilobiet.pluginproject.formatting.ReverseStrategy

@@ -7,32 +7,34 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class StrategyClassLoader extends URLClassLoader {
 	
-	// Singleton implementation (lazy)
-	private static StrategyClassLoader INSTANCE;
+	// One 'singleton' implementation (lazy) per class type
+	private static final Map<ClassLoader,StrategyClassLoader> instances = new HashMap<>();
 	
-	// No public instantiation
-	private StrategyClassLoader() {
+	// Private constructor
+	private StrategyClassLoader(ClassLoader cl) {
 		
-		// Passing RowIngestionStrategyFactory.class.getClassLoader() as the parent
-		// ensures plugins added via Eclipse's Run Configuration are also discovered
-		// automatically.
-        super(getPluginUrls(), FormattingStrategy.class.getClassLoader());
+		super(getPluginUrls(), cl);
 	}
 
-    public static synchronized StrategyClassLoader getInstance() {
-    	
-        if (INSTANCE == null) INSTANCE = new StrategyClassLoader();
-        return INSTANCE;
+    public static synchronized StrategyClassLoader getInstance(ClassLoader cl) {
+
+    	if (!instances.containsKey(cl))	instances.put(cl, new StrategyClassLoader(cl));
+
+    	return instances.get(cl); 
     }	
     
 	private static URL[] getPluginUrls() {
 		
 		File pluginDir = getPluginDir();
-		File[] jarFiles = pluginDir.listFiles((dir, filename) -> filename.endsWith(".jar"));
-		URL[] urls = new URL[0];
+		File[] jarFiles = pluginDir.listFiles(
+			(dir, filename) -> filename.toLowerCase().endsWith(".jar")
+		);
+		URL[] urls = new URL[0]; // default empty (when running from IDE there is no jar)
 		
 		if (jarFiles != null) {
 			
@@ -44,22 +46,23 @@ public final class StrategyClassLoader extends URLClassLoader {
 				}
 			}).toArray(URL[]::new);
 		}
+		
+		// for (URL url: urls) System.out.println(url);
 
 		return urls;
 	}
 	
 	
+	/*
+	 * Find the location of this classes' jar, then append "/plugins"  
+	 */
 	private static File getPluginDir() {
 
 		try {
-			
-			File jarLocation = new File( App.class
+			File jarFile = new File( StrategyClassLoader.class
 				.getProtectionDomain().getCodeSource().getLocation().toURI());
 
-			// If running from a JAR, getParentFile() is the folder containing the JAR.
-			// If running from IDE (e.g. target/classes), fall back to working dir or parent.
-			File baseDir = jarLocation.isFile() ? jarLocation.getParentFile() : new File(".");
-			return new File(baseDir, "plugins");
+			return new File(jarFile.getParentFile(), "plugins");
 			
 		} catch (URISyntaxException e) {
 			
@@ -67,5 +70,5 @@ public final class StrategyClassLoader extends URLClassLoader {
 		}
 	}	
 	
-	
 }
+

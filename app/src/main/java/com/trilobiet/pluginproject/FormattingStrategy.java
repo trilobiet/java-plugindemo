@@ -19,7 +19,7 @@ public interface FormattingStrategy {
 	 */
 	public static FormattingStrategy getFor(String name) {
 		
-		ClassLoader pluginClassLoader = StrategyClassLoader.getInstance();		
+		ClassLoader pluginClassLoader = StrategyClassLoader.getInstance(FormattingStrategy.class.getClassLoader());		
 		
 		ServiceLoader<FormattingStrategy> strategies =
 			ServiceLoader.load(FormattingStrategy.class, pluginClassLoader);		

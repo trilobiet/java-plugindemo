@@ -15,20 +15,45 @@ public class App {
 		 * 1: text to handle 
 		 *    "Lorem ipsum dolor sit amet consectetur adipiscing... ". 
 		 */
-
-		String strategyName = args[0];
-		String text = args[1];
-
-		print(strategyName, text);
-	}
-
-	
-	public static void print(String strategyName, String text) {
-	
-		FormattingStrategy strategy = FormattingStrategy.getFor(strategyName);
-		String output = strategy.format(text);
 		
-		System.out.println("Strategy " + strategyName + ":\n\n" + output);
+		if (args.length != 2) {
+			
+			showHelp();
+		}
+		else if (args.length == 2 ) {
+			
+			String strategyName = args[0];
+			String text = args[1];
+			
+			FormattingStrategy strategy = FormattingStrategy.forName(strategyName);
+			
+			TextFormatter tf = new TextFormatter(strategy);
+			String output = tf.formatText(text);
+			
+			System.out.println("Strategy " + strategyName + ":\n\n" + output);
+		}
+	}
+	
+	
+	public static void showHelp() {
+		
+		System.out.println("""
+			Arguments:
+
+			   <app> [strategy name] [text]
+			   <app>
+
+			Transforms the provided text using the specified formatting strategy.
+			Running without arguments displays this help message.
+
+			Example:
+
+			   <app> AllCapsStrategy "Lorem ipsum dolor sit amet, consectetur adipiscing elit"
+
+			Strategy names found:
+			"""
+		);		
+		FormattingStrategy.list().forEach(s -> System.out.println("   - " + s));
 	}
 
 }

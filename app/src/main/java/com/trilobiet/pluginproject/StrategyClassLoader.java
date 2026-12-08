@@ -7,27 +7,26 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
 
 public final class StrategyClassLoader extends URLClassLoader {
 	
-	// One 'singleton' implementation (lazy) per class type
-	private static final Map<ClassLoader,StrategyClassLoader> instances = new HashMap<>();
-	
+	private static StrategyClassLoader INSTANCE;
+
 	// Private constructor
-	private StrategyClassLoader(ClassLoader cl) {
-		
-		super(getPluginUrls(), cl);
+	private StrategyClassLoader() {
+
+		super(getPluginUrls(), StrategyClassLoader.class.getClassLoader());
 	}
 
-    public static synchronized StrategyClassLoader getInstance(ClassLoader cl) {
-
-    	if (!instances.containsKey(cl))	instances.put(cl, new StrategyClassLoader(cl));
-
-    	return instances.get(cl); 
-    }	
+	public static synchronized StrategyClassLoader getInstance() {
+		
+		if (INSTANCE == null) INSTANCE = new StrategyClassLoader();
+		return INSTANCE;
+	}
     
+    // Scan the plugins directory for .jar files 
+    // then convert their file paths  into an array of URL objects 
+    // so URLClassLoader can load these classes. 
 	private static URL[] getPluginUrls() {
 		
 		File pluginDir = getPluginDir();
@@ -44,7 +43,8 @@ public final class StrategyClassLoader extends URLClassLoader {
 				} catch (MalformedURLException e) {
 					throw new UncheckedIOException(e);
 				}
-			}).toArray(URL[]::new);
+			})
+			.toArray(size -> new URL[size]);
 		}
 		
 		// for (URL url: urls) System.out.println(url);

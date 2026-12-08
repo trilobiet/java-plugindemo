@@ -1,5 +1,6 @@
 package com.trilobiet.pluginproject;
 
+import java.util.List;
 import java.util.ServiceLoader;
 
 public interface FormattingStrategy {
@@ -15,14 +16,14 @@ public interface FormattingStrategy {
 	 * Static factory method looks up strategy by name (if found on class path)
 	 * 
 	 * @param name
-	 * @return corresponding PrintStrategy
+	 * @return corresponding FormattingStrategy, if available
 	 */
-	public static FormattingStrategy getFor(String name) {
+	public static FormattingStrategy forName(String name) {
 		
-		ClassLoader pluginClassLoader = StrategyClassLoader.getInstance(FormattingStrategy.class.getClassLoader());		
+		ClassLoader strategyClassLoader = StrategyClassLoader.getInstance();		
 		
 		ServiceLoader<FormattingStrategy> strategies =
-			ServiceLoader.load(FormattingStrategy.class, pluginClassLoader);		
+			ServiceLoader.load(FormattingStrategy.class, strategyClassLoader);		
 
 		// Pick the first matching strategy (by name)
 		return strategies.stream().map(ServiceLoader.Provider::get)
@@ -30,5 +31,19 @@ public interface FormattingStrategy {
 			.findFirst()
 			.orElseThrow(() -> new IllegalArgumentException(String.format("Strategy %s not found", name)));
 	}
-	
+
+	public static List<String> list() {
+		
+		ClassLoader pluginClassLoader = StrategyClassLoader.getInstance();		
+		
+		ServiceLoader<FormattingStrategy> strategies =
+			ServiceLoader.load(FormattingStrategy.class, pluginClassLoader);		
+
+		// Pick the first matching strategy (by name)
+		return strategies.stream()
+			.map(ServiceLoader.Provider::get)
+			.map(FormattingStrategy::getName).toList();
+	}
+
 }
+

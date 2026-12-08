@@ -21,6 +21,7 @@ This project is structured as a multi-module maven project containing two sub-pr
     │   └── pom.xml               <-- child POM for main application (jar)
     └── plugin-project-plugins/
         └── pom.xml               <-- child POM for plugin(s) (jar)
+        
 
 Strategy plugin development is completely disconnected from main application development. However, the plugins need the main application's interface definition `FormattingStrategy` so it must be available as a *provided* dependency:
 
@@ -66,8 +67,7 @@ The plugins will be packaged in `plugins/target/plugin-project-plugins-1.0.0`
  
 ## Running from an IDE
 
-The two projects sit next to each other, so there is no `plugins` directory to read the plugins from when running the main app.
-To be able to run the main app and load the strategies from the plugins project, add the latter as a runtime dependency in the main app runtime configuration.
+Since in the multi-module project setup the two projects sit next to each other, there is no `plugins` directory to read the plugins from when running the main app. To be able to run the main app from an IDE and load the strategies from the plugins project, add the latter as a runtime dependency in the main app runtime configuration.
 
   
  

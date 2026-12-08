@@ -13,7 +13,8 @@ This project is structured as a multi-module maven project containing two sub-pr
 
 - `plugin-project-main`: the main application loading the strategy plugins and generating output;
 - `plugin-project-plugins`: the Strategy implementation plugins.
-
+    
+Project structure:    
 
     java-plugin-project/
     ├── pom.xml                   <-- parent POM (packaging: pom)

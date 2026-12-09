@@ -11,6 +11,7 @@ public class App {
 		 *    AllCapsStrategy
 		 *    ReverseStrategy
 		 *    UnderlineStrategy
+		 *    ...
 		 *    		
 		 * 1: text to handle 
 		 *    "Lorem ipsum dolor sit amet consectetur adipiscing... ". 
@@ -34,7 +35,10 @@ public class App {
 		}
 	}
 	
-	
+	/**
+	 * Displays the help message for the application, including usage instructions
+	 * and a list of available formatting strategies.
+	 */
 	public static void showHelp() {
 		
 		System.out.println("""

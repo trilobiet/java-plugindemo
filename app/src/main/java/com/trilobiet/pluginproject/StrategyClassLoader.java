@@ -8,6 +8,10 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.Arrays;
 
+/**
+ * Singleton URLClassLoader that dynamically loads strategy classes from
+ * JAR files located in a directory './plugins'.
+ */
 public final class StrategyClassLoader extends URLClassLoader {
 	
 	private static StrategyClassLoader INSTANCE;
@@ -18,6 +22,11 @@ public final class StrategyClassLoader extends URLClassLoader {
 		super(getPluginUrls(), StrategyClassLoader.class.getClassLoader());
 	}
 
+	/**
+	 * Returns the thread-safe singleton instance of {@link StrategyClassLoader}.
+	 *
+	 * @return the singleton instance
+	 */
 	public static synchronized StrategyClassLoader getInstance() {
 		
 		if (INSTANCE == null) INSTANCE = new StrategyClassLoader();
@@ -53,9 +62,7 @@ public final class StrategyClassLoader extends URLClassLoader {
 	}
 	
 	
-	/*
-	 * Find the location of this classes' jar, then append "/plugins"  
-	 */
+	// Find the location of this classes' jar, then append "/plugins"  
 	private static File getPluginDir() {
 
 		try {

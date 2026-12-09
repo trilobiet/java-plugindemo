@@ -1,7 +1,7 @@
 
 # Java Plugin Project
 
-## Java demo project to demonstrate a setup to dynamically load Strategy plugins from external jars in a main application.
+## Java Demo: Dynamically Loading Strategy Implementation Plugins from External JARs
 
 This plugin-based setup is ideal for deploying an application for multiple customers, each with their own business rules. Customer-specific business rules are isolated into Strategy implementations that conform to a shared interface in the core application. Selecting the applicable strategy at runtime then enables the same application to serve different customers. 
 
